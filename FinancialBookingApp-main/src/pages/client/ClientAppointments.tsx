@@ -43,10 +43,13 @@ export function ClientAppointments() {
         .from('appointments')
         .select(`
           *,
-          advisor:advisor_id (
+          advisor_profile:advisor_id (
             id,
-            full_name,
-            avatar_url
+            user_profiles!advisor_profiles_id_fkey (
+              id,
+              full_name,
+              avatar_url
+            )
           )
         `)
         .eq('client_id', profile!.id)
@@ -211,8 +214,8 @@ export function ClientAppointments() {
                 <CardContent className="py-5">
                   <div className="flex items-start gap-4">
                     <Avatar
-                      name={appointment.advisor?.full_name || 'Advisor'}
-                      src={appointment.advisor?.avatar_url}
+                      name={(appointment as any).advisor_profile?.user_profiles?.full_name || 'Advisor'}
+                      src={(appointment as any).advisor_profile?.user_profiles?.avatar_url}
                       size="lg"
                     />
                     <div className="flex-1">

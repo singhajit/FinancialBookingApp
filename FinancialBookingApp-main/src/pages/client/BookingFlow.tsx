@@ -68,7 +68,7 @@ export function BookingFlow() {
         .from('advisor_profiles')
         .select(`
           *,
-          user_profile:user_id (
+          user_profile:user_profiles!advisor_profiles_id_fkey (
             id,
             full_name,
             avatar_url,
@@ -142,7 +142,14 @@ export function BookingFlow() {
         advisor_id: advisor.id,
         scheduled_date: format(selectedDate, 'yyyy-MM-dd'),
         start_time: selectedTime,
-        end_time: `${(parseInt(selectedTime.split(':')[0]) + Math.floor(duration / 60)).toString().padStart(2, '0')}:${(parseInt(selectedTime.split(':')[1]) + (duration % 60)).toString().padStart(2, '0')}`,
+        // ✅ FIXED: correctly calculate end time handling minute overflow
+        end_time: (() => {
+          const [startHour, startMin] = selectedTime.split(':').map(Number);
+          const totalMinutes = startHour * 60 + startMin + duration;
+          const endHour = Math.floor(totalMinutes / 60) % 24;
+          const endMin = totalMinutes % 60;
+          return `${endHour.toString().padStart(2, '0')}:${endMin.toString().padStart(2, '0')}`;
+        })(),
         duration_minutes: duration,
         meeting_type: meetingType,
         notes: notes || null,

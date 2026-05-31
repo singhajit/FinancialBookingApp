@@ -40,10 +40,13 @@ export function ClientDashboard() {
           .from('appointments')
           .select(`
             *,
-            advisor:advisor_id(
+            advisor_profile:advisor_id (
               id,
-              full_name,
-              avatar_url
+              user_profiles!advisor_profiles_id_fkey (
+                id,
+                full_name,
+                avatar_url
+              )
             )
           `)
           .eq('client_id', profile!.id)
@@ -172,8 +175,8 @@ export function ClientDashboard() {
                     className="flex items-center gap-4 p-4 bg-slate-50 rounded-lg hover:bg-slate-100 transition-colors"
                   >
                     <Avatar
-                      name={(appointment.advisor as any)?.full_name || 'Advisor'}
-                      src={(appointment.advisor as any)?.avatar_url}
+                      name={(appointment as any).advisor_profile?.user_profiles?.full_name || 'Advisor'}
+                      src={(appointment as any).advisor_profile?.user_profiles?.avatar_url}
                       size="lg"
                     />
                     <div className="flex-1 min-w-0">

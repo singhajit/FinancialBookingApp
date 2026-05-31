@@ -51,7 +51,7 @@ export function BookAppointment() {
         .from('advisor_profiles')
         .select(`
           *,
-          user_profile:user_id (
+          user_profile:user_profiles!advisor_profiles_id_fkey (
             id,
             full_name,
             avatar_url,

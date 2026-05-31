@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { DollarSign, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { Button, Input, Alert } from '../components/ui';
 import { useAuth } from '../contexts/AuthContext';
+import { supabase } from '../lib/supabase';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -37,6 +38,25 @@ export function LoginPage() {
   const handleGoogleSignIn = async () => {
     setLoading(true);
     setError(null);
+    try {
+      const {
+        error
+      } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin + '/dashboard'
+        }
+      });
+
+      if (error) {
+        setError(error.message);
+        setLoading(false);
+      }
+      // On success, the browser will be redirected to Google's OAuth flow
+    } catch (err: any) {
+      setError(err.message || 'OAuth sign-in failed');
+      setLoading(false);
+    }
   };
 
   return (
